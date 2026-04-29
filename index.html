@@ -1345,11 +1345,13 @@ const sbSection = document.getElementById('skillBarsSection');
 if (sbSection) sbObs.observe(sbSection);
 
 // Skill bar hover info
+const sbRadarDescEl = document.getElementById('radarDesc');
+const sbRadarLabelEl = document.querySelector('.radar-info-label');
 document.querySelectorAll('.skill-bar-item').forEach(item => {
   item.addEventListener('mouseenter', () => {
     const desc = item.dataset.desc;
-    document.getElementById('radarDesc').textContent = desc;
-    document.querySelector('.radar-info-label').textContent = item.dataset.skill + ' — ' + item.dataset.pct + '%';
+    if (sbRadarDescEl) sbRadarDescEl.textContent = desc;
+    if (sbRadarLabelEl) sbRadarLabelEl.textContent = item.dataset.skill + ' — ' + item.dataset.pct + '%';
   });
 });
 
@@ -1746,6 +1748,9 @@ window.addEventListener('load', () => {
     const radarLabels = ['Astrophysics','Python / ML','Math Physics','Data Analysis','Deep Learning','Research Writing','Git & Tools'];
     const radarValues = [92, 88, 85, 82, 65, 78, 68];
 
+    const cachedRadarDesc = document.getElementById('radarDesc');
+    const cachedRadarLabel = document.querySelector('.radar-info-label');
+
     const radarChart = new Chart(document.getElementById('radarChart'), {
       type:'radar',
       data:{
@@ -1792,8 +1797,8 @@ window.addEventListener('load', () => {
           if (elements.length > 0) {
             const idx = elements[0].index;
             const label = radarLabels[idx];
-            document.querySelector('.radar-info-label').textContent = label + ' — ' + radarValues[idx] + '%';
-            document.getElementById('radarDesc').textContent = radarDescriptions[label];
+            if (cachedRadarLabel) cachedRadarLabel.textContent = label + ' — ' + radarValues[idx] + '%';
+            if (cachedRadarDesc) cachedRadarDesc.textContent = radarDescriptions[label];
           }
         }
       }
@@ -1805,8 +1810,8 @@ window.addEventListener('load', () => {
       if (pts.length > 0) {
         const idx = pts[0].index;
         const label = radarLabels[idx];
-        document.querySelector('.radar-info-label').textContent = label + ' — ' + radarValues[idx] + '%';
-        document.getElementById('radarDesc').textContent = radarDescriptions[label];
+        if (cachedRadarLabel) cachedRadarLabel.textContent = label + ' — ' + radarValues[idx] + '%';
+        if (cachedRadarDesc) cachedRadarDesc.textContent = radarDescriptions[label];
       }
     });
   }

@@ -1880,13 +1880,21 @@ window.addEventListener('load', () => {
     radarObs.observe(radarEl);
   }
 
-  // ── Project charts — trigger when classChart visible ──
+  // ── Project charts — trigger when charts visible ──
   const cel = document.getElementById('classChart');
   if (cel) {
     const obs = new IntersectionObserver(entries => {
-      if (entries[0].isIntersecting) { initProjectCharts(); obs.disconnect(); }
+      if (entries[0].isIntersecting) { initClassChart(); obs.disconnect(); }
     }, {threshold:0.05});
     obs.observe(cel);
+  }
+
+  const lel = document.getElementById('lossChart');
+  if (lel) {
+    const lobs = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) { initLossChart(); lobs.disconnect(); }
+    }, {threshold:0.05});
+    lobs.observe(lel);
   }
 
   // ── RADAR CHART ──
@@ -1972,8 +1980,8 @@ window.addEventListener('load', () => {
     });
   }
 
-  // ── PROJECT CHARTS (doughnut + loss) ──
-  function initProjectCharts() {
+  // ── CLASS CHART (doughnut) ──
+  function initClassChart() {
     // Doughnut - SDSS class distribution
     new Chart(document.getElementById('classChart'), {
       type:'doughnut',
@@ -1993,6 +2001,10 @@ window.addEventListener('load', () => {
       }
     });
 
+  }
+
+  // ── LOSS CHART (line) ──
+  function initLossChart() {
     // CORRECTED Loss curve from actual terminal output
     // Ep 43=0.6421, 44=0.6400, 45=0.6379, 46=0.6358, 47=0.6340, 48=0.6320, 49=0.6299, 50=0.6281
     // Extrapolate backwards with realistic CNN convergence
@@ -2060,8 +2072,7 @@ window.addEventListener('load', () => {
         animation:{duration:1200}
       }
     });
-
-    }
+  }
 });
 
 // ===== GALAXY SIMULATION — Streak trail effect matching output.png =====

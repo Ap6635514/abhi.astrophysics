@@ -2260,6 +2260,23 @@ const CONSTS = [
     labelIdx:4
   },
 ];
+// Pre-calculate colors for performance
+CONSTS.forEach(con => {
+  const c = con.color;
+  const base = c.substring(0, c.lastIndexOf(',') + 1);
+  con.baseColor = base;
+  con.c22 = base + '0.22)';
+  con.c38 = base + '0.38)';
+  con.c7  = base + '0.7)';
+  con.c95 = base + '0.95)';
+  con.c55 = base + '0.55)';
+  con.c28 = base + '0.28)';
+  con.c9  = base + '0.9)';
+  con.c65 = base + '0.65)';
+  con.c3  = base + '0.3)';
+  con.c5  = base + '0.5)';
+});
+
 
   // ── Quadrant layout: 2×2 grid, each constellation in its own zone ──
   const QUADRANTS = [
@@ -2352,7 +2369,7 @@ function drawConst() {
       cctx.beginPath();
       cctx.moveTo(pts[a].x, pts[a].y);
       cctx.lineTo(pts[b].x, pts[b].y);
-      cctx.strokeStyle = con.color.replace('0.8','0.22');
+      cctx.strokeStyle = con.c22;
       cctx.lineWidth = 1;
       cctx.setLineDash([4, 6]);
       cctx.stroke();
@@ -2372,7 +2389,7 @@ function drawConst() {
 
       // Outer glow
       const grd = cctx.createRadialGradient(pts[i].x, pts[i].y, 0, pts[i].x, pts[i].y, r * (isHov ? 7 : 5));
-      grd.addColorStop(0, con.color.replace('0.8', isHov ? '0.7' : '0.38'));
+      grd.addColorStop(0, (isHov ? con.c7 : con.c38));
       grd.addColorStop(1, 'rgba(0,0,0,0)');
       cctx.beginPath();
       cctx.arc(pts[i].x, pts[i].y, r * (isHov ? 7 : 5), 0, Math.PI*2);
@@ -2382,13 +2399,13 @@ function drawConst() {
       // Star core
       cctx.beginPath();
       cctx.arc(pts[i].x, pts[i].y, isHov ? r * 2 : r, 0, Math.PI*2);
-      cctx.fillStyle = isHov ? '#ffffff' : con.color.replace('0.8','0.95');
+      cctx.fillStyle = isHov ? '#ffffff' : con.c95;
       cctx.fill();
 
       // Ring around named stars
       cctx.beginPath();
       cctx.arc(pts[i].x, pts[i].y, r + (isHov ? 5 : 3), 0, Math.PI*2);
-      cctx.strokeStyle = con.color.replace('0.8', isHov ? '0.55' : '0.28');
+      cctx.strokeStyle = (isHov ? con.c55 : con.c28);
       cctx.lineWidth = isHov ? 1 : 0.6;
       cctx.stroke();
 
@@ -2398,7 +2415,7 @@ function drawConst() {
         const spkA = isHov ? 0.7 : 0.3 * pulse;
         cctx.save();
         cctx.globalAlpha = spkA;
-        cctx.strokeStyle = isHov ? '#ffffff' : con.color.replace('0.8','0.9');
+        cctx.strokeStyle = isHov ? '#ffffff' : con.c9;
         cctx.lineWidth = 0.8;
         cctx.beginPath(); cctx.moveTo(pts[i].x, pts[i].y-spkSz); cctx.lineTo(pts[i].x, pts[i].y+spkSz); cctx.stroke();
         cctx.beginPath(); cctx.moveTo(pts[i].x-spkSz, pts[i].y); cctx.lineTo(pts[i].x+spkSz, pts[i].y); cctx.stroke();
@@ -2410,7 +2427,7 @@ function drawConst() {
     const li = con.labelIdx;
     cctx.save();
     cctx.font = 'bold 10px Space Mono, monospace';
-    cctx.fillStyle = con.color.replace('0.8','0.65');
+    cctx.fillStyle = con.c65;
     cctx.letterSpacing = '2px';
     cctx.fillText(con.label, pts[li].x + 12, pts[li].y - 10);
     cctx.restore();
@@ -2421,7 +2438,7 @@ function drawConst() {
     const s = hovStar.s;
     const CW = ccnv.width, CH = ccnv.height;
     cctx.save();
-    cctx.strokeStyle = hovStar.con.color.replace('0.8','0.3');
+    cctx.strokeStyle = hovStar.con.c3;
     cctx.lineWidth = 0.6;
     cctx.setLineDash([3,4]);
     cctx.beginPath();
@@ -2517,7 +2534,7 @@ const ccObs = new IntersectionObserver(entries => {
       for (let i = 0; i < lN; i++) {
         const [a,b] = con.lines[i];
         cctx.beginPath(); cctx.moveTo(pts[a].x,pts[a].y); cctx.lineTo(pts[b].x,pts[b].y);
-        cctx.strokeStyle = con.color.replace('0.8','0.22'); cctx.lineWidth = 1;
+        cctx.strokeStyle = con.c22; cctx.lineWidth = 1;
         cctx.setLineDash([4,6]); cctx.stroke(); cctx.setLineDash([]);
       }
       // Partial current line
@@ -2526,24 +2543,24 @@ const ccObs = new IntersectionObserver(entries => {
         const [a,b] = con.lines[lN];
         cctx.beginPath(); cctx.moveTo(pts[a].x,pts[a].y);
         cctx.lineTo(pts[a].x+(pts[b].x-pts[a].x)*frac, pts[a].y+(pts[b].y-pts[a].y)*frac);
-        cctx.strokeStyle = con.color.replace('0.8','0.5'); cctx.lineWidth = 1.5; cctx.stroke();
+        cctx.strokeStyle = con.c5; cctx.lineWidth = 1.5; cctx.stroke();
       }
       // Stars pop in
       con.stars.forEach((s, i) => {
         const aa = Math.min(1, cp * 2.5);
         const mag = parseFloat(s.mag||'3'), r = Math.max(2.5, 6.5-mag*0.95);
         const grd = cctx.createRadialGradient(pts[i].x,pts[i].y,0,pts[i].x,pts[i].y,r*5);
-        grd.addColorStop(0, con.color.replace('0.8',(0.38*aa).toFixed(2)));
+        grd.addColorStop(0, con.baseColor + (0.38*aa).toFixed(2) + ')');
         grd.addColorStop(1,'rgba(0,0,0,0)');
         cctx.beginPath(); cctx.arc(pts[i].x,pts[i].y,r*5,0,Math.PI*2); cctx.fillStyle=grd; cctx.fill();
         cctx.beginPath(); cctx.arc(pts[i].x,pts[i].y,r,0,Math.PI*2);
-        cctx.fillStyle = con.color.replace('0.8',(0.95*aa).toFixed(2)); cctx.fill();
+        cctx.fillStyle = con.baseColor + (0.95*aa).toFixed(2) + ')'; cctx.fill();
       });
       // Label
       if (cp > 0.8) {
         cctx.globalAlpha = (cp - 0.8) / 0.2;
         cctx.font = 'bold 10px Space Mono,monospace';
-        cctx.fillStyle = con.color.replace('0.8','0.65');
+        cctx.fillStyle = con.c65;
         const li = con.labelIdx;
         cctx.fillText(con.label, pts[li].x+12, pts[li].y-10);
         cctx.globalAlpha = 1;

@@ -2342,10 +2342,15 @@ function drawConst() {
   CONSTS.forEach((con, ci) => {
     const Q = QUADRANTS[ci];
     // Map each star's local 0-1 coords into its quadrant
-    const pts = con.stars.map(s => ({
-      x: (Q.xOff + s.x * Q.w) * CW,
-      y: (Q.yOff + s.y * Q.h) * CH,
-    }));
+    if (!con._ptsCache || con._ptsCacheW !== CW || con._ptsCacheH !== CH) {
+      con._ptsCache = con.stars.map(s => ({
+        x: (Q.xOff + s.x * Q.w) * CW,
+        y: (Q.yOff + s.y * Q.h) * CH,
+      }));
+      con._ptsCacheW = CW;
+      con._ptsCacheH = CH;
+    }
+    const pts = con._ptsCache;
 
     // Lines with subtle glow
     con.lines.forEach(([a, b]) => {

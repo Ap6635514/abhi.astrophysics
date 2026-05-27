@@ -1646,10 +1646,6 @@ const statObs = new IntersectionObserver(entries => {
     const el = document.getElementById(id);
     if (el) el.textContent = msg;
   }
-  function clearErr(id) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = '';
-  }
   function setValid(input, valid) {
     input.classList.toggle('valid', valid);
     input.classList.toggle('invalid', !valid);
